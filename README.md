@@ -2,6 +2,34 @@
 
 [English](README.md) | [简体中文](README_zh.md)
 
+## Node interfaces and wiring
+
+Run the SO-101 leader and follower with separate configurations. The real recording example connects the leader’s state to the follower through its action input.
+
+| Entry point | Inputs | Outputs | Typical upstream | Typical downstream |
+| --- | --- | --- | --- | --- |
+| `robots-so101` (leader) | `tick` | `state` | timer | teleop / recorder |
+| `robots-so101` (follower) | `tick`, `action` | `state` | teleop / controller | recorder / policy |
+
+Declared commands · [pyproject.toml](pyproject.toml) (`robots-so101`, `robots_so101`)
+
+Port definitions · [driver.py](src/robots_so101/driver.py) · [main.py](src/robots_so101/main.py)
+
+Example connections
+
+- [examples/03_workflows/real_record/real_teleop.yaml](examples/03_workflows/real_record/real_teleop.yaml) — `master_arm/state` → `slave_arm/action`
+
+### Endpoints and Tool bindings
+
+This node has no Forge ToolEndpoint registration. Its Dora ports are the integration surface.
+
+### Version lines
+
+| Branch | Runtime family | Source for this line |
+| --- | --- | --- |
+| `main` | Forge 2.x | [pyproject.toml](pyproject.toml) · [interface](src/robots_so101/main.py) |
+| `stable/1.x` | Forge 1.x | [pyproject.toml](https://github.com/PhyAgentOS/adapter-robot-so101/blob/7f1f2950786ed4d349af12823b3e801eda005d01/pyproject.toml) · [interface](https://github.com/PhyAgentOS/adapter-robot-so101/blob/7f1f2950786ed4d349af12823b3e801eda005d01/src/robots_so101/main.py) |
+
 ## BREAKING CHANGE: Forge 2.x / Dora 1.x migration
 
 This migration from Forge 1.x / Dora 0.4.x requires coordinated deployment. Align the Forge packages, Dora CLI/coordinator/daemon, this node and its peer nodes before connecting a dataflow; replacing only one node in a Forge 1.x deployment is unsupported. Rebuild and redeploy executable artifacts with the matching environment. Keep `stable/1.x` for deployments that still use the previous stack.
